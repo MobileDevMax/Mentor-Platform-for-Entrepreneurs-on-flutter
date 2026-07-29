@@ -1,0 +1,179 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(MyApp());
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Mentor Platform for Entrepreneurs',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: MentorListScreen(),
+    );
+  }
+}
+
+class MentorListScreen extends StatelessWidget {
+  final List<Mentor> mentors = [
+    Mentor(
+        name: 'John Doe',
+        profession: 'Business Consultant',
+        description: 'Helping startups and entrepreneurs grow their business.',
+        photoUrl:
+            'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?ixlib=rb-4.0.1&auto=format&fit=crop&w=800&q=80'),
+    Mentor(
+        name: 'Jane Smith',
+        profession: 'Financial Advisor',
+        description: 'Providing investment and financial planning advice.',
+        photoUrl:
+            'https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-4.0.1&auto=format&fit=crop&w=800&q=80'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Mentors'),
+      ),
+      body: ListView.builder(
+        itemCount: mentors.length,
+        itemBuilder: (context, index) {
+          final mentor = mentors[index];
+          return ListTile(
+            leading: CircleAvatar(
+              backgroundImage: NetworkImage(mentor.photoUrl),
+            ),
+            title: Text(mentor.name),
+            subtitle: Text(mentor.profession),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => MentorProfileScreen(mentor: mentor),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+
+class Mentor {
+  final String name;
+  final String profession;
+  final String description;
+  final String photoUrl;
+
+  Mentor({
+    required this.name,
+    required this.profession,
+    required this.description,
+    required this.photoUrl,
+  });
+}
+
+class MentorProfileScreen extends StatelessWidget {
+  final Mentor mentor;
+
+  MentorProfileScreen({required this.mentor});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(mentor.name),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            CircleAvatar(
+              radius: 60,
+              backgroundImage: NetworkImage(mentor.photoUrl),
+            ),
+            SizedBox(height: 16),
+            Text(
+              mentor.name,
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            ),
+            Text(
+              mentor.profession,
+              style: TextStyle(fontSize: 16, color: Colors.grey),
+            ),
+            SizedBox(height: 16),
+            Text(
+              mentor.description,
+              style: TextStyle(fontSize: 16),
+            ),
+            SizedBox(height: 24),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => LeaveReviewScreen(mentor: mentor)),
+                );
+              },
+              child: Text('Leave a Review'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class LeaveReviewScreen extends StatefulWidget {
+  final Mentor mentor;
+
+  LeaveReviewScreen({required this.mentor});
+
+  @override
+  _LeaveReviewScreenState createState() => _LeaveReviewScreenState();
+}
+
+class _LeaveReviewScreenState extends State<LeaveReviewScreen> {
+  final _reviewController = TextEditingController();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Leave a Review'),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            Text(
+              'You are reviewing ${widget.mentor.name}',
+              style: TextStyle(fontSize: 18),
+            ),
+            TextField(
+              controller: _reviewController,
+              maxLines: 4,
+              decoration: InputDecoration(
+                hintText: 'Your review...',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Review submitted!')),
+                );
+                Navigator.pop(context);
+              },
+              child: Text('Send'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
